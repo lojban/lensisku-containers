@@ -7,5 +7,7 @@ pod_args="-p 20380:20380"
 needs_network=true
 name=web
 version=1
-run_args="-v $containerdir/data:/data -v $containerdir/src:/src"
+# Podman can replace /run with a root-owned directory at startup.
+# Give unprivileged nginx a private writable location for its PID file.
+run_args="--tmpfs /run:rw,nosuid,nodev,noexec,size=4m,mode=1777 -v $containerdir/data:/data -v $containerdir/src:/src"
 run_program='bash -c "service nginx start && /src/target/release/lensisku"'
